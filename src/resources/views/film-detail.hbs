@@ -1,0 +1,115 @@
+<!-- Thumbnail + nút play -->
+<div id="trailer-container" class="trailer-container position-relative">
+    <img src="{{film.poster}}" alt="{{film.title}}" class="trailer-image w-100">
+    <button id="trailer-play-btn" class="trailer-play-btn position-absolute top-50 start-50 translate-middle">
+        <i class="fas fa-play fa-2x"></i>
+    </button>
+</div>
+
+<!-- Overlay trailer -->
+<div id="trailer-overlay" class="trailer-overlay d-none">
+    <div class="trailer-overlay-content">
+        <div class="ratio ratio-16x9">
+            <iframe id="trailer-iframe" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        </div>
+    </div>
+</div>
+
+<!-- Thông tin chi tiết -->
+<div class="container py-5">
+    <div class="row">
+        <!-- Poster -->
+        <div class="col-md-3">
+            <img src="{{film.poster}}" alt="{{film.title}}" class="img-fluid rounded shadow">
+            <a href="/booking/{{film._id}}" class="btn btn-primary w-100 mt-3">
+                <i></i>Đặt vé ngay
+            </a>
+        </div>
+
+        <!-- Nội dung -->
+        <div class="col-md-9">
+            <h2 class="fw-bold">{{film.title}} <span class="badge bg-warning text-dark">{{film.age}}</span></h2>
+            <p class="text-muted">
+                <i class="far fa-clock me-2"></i>{{film.duration}} phút
+                <i class="far fa-thin fa-calendar-days ms-4 me-2"></i>{{formatDate film.releaseDate}}
+                <i class="fas fa-star text-warning ms-4 me-1"></i>{{film.rating}} / 10 
+            </p>
+
+            <p><strong>Thể loại:</strong>
+                {{#each film.genre}}
+                    <span class="badge bg-secondary me-1">{{this}}</span>
+                {{/each}}
+            </p>
+
+            <p><strong>Quốc gia:</strong>
+                <span class="badge bg-secondary me-1">{{film.nation}}</span>
+            </p>
+            <p><strong>Đạo diễn:</strong>
+                {{#each film.director}}
+                    <span class="badge bg-secondary me-1">{{this}}</span>
+                {{/each}}
+            </p>
+            <p><strong>Diễn viên:</strong> 
+                {{#each film.cast}}
+                    <span class="badge bg-secondary me-1">{{this}}</span>
+                {{/each}}
+            </p>
+
+            <div class="mt-4">
+                <h5 class="fw-bold">Nội dung phim</h5>
+                <p>{{film.description}}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Phim đang chiếu -->
+    <div class="col-md-6 mt-5 pt-4 border-top">
+        <h3 class="mb-4">Phim đang chiếu</h3>
+        <div class="row">
+            {{#each films}}
+                <div class="col-md-3 mb-4">
+                    <a href="/films/{{this._id}}" class="text-decoration-none text-dark">
+                        <img src="{{this.poster}}" alt="{{this.title}}" class="img-fluid rounded shadow">
+                        <h6 class="mt-2">{{this.title}}</h6>
+                        <span class="badge bg-warning text-dark">{{this.rating}} / 10</span>
+                    </a>
+                </div>
+            {{else}}
+                <p>Không có phim nào đang chiếu.</p>
+            {{/each}}
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const playBtn = document.getElementById('trailer-play-btn');
+        const overlay = document.getElementById('trailer-overlay');
+        const iframe = document.getElementById('trailer-iframe');
+        const trailerUrl = '{{film.trailer}}';
+
+        playBtn.addEventListener('click', function () {
+            iframe.src = trailerUrl + '?autoplay=1';
+            overlay.classList.remove('d-none');
+        });
+
+        // Click bên ngoài video để đóng
+        overlay.addEventListener('click', function (e) {
+            // Nếu click không nằm trong phần nội dung video
+            if (!e.target.closest('.trailer-overlay-content')) {
+                overlay.classList.add('d-none');
+                iframe.src = '';
+            }
+        });
+
+        // Nhấn ESC để đóng
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                overlay.classList.add('d-none');
+                iframe.src = '';
+            }
+        });
+    });
+</script>

@@ -1,0 +1,43 @@
+{
+  "dependencies": {
+    "@handlebars/allow-prototype-access": "^1.0.5",
+    "bcrypt": "^6.0.0",
+    "bcryptjs": "^3.0.2",
+    "express": "^5.1.0",
+    "express-handlebars": "^8.0.2",
+    "express-session": "^1.18.1",
+    "handlebars": "^4.7.8",
+    "method-override": "^3.0.0",
+    "moment": "^2.30.1",
+    "mongoose": "^8.15.1",
+    "multer": "^2.0.1",
+    "node": "^22.16.0"
+  },
+  "name": "bookingticket",
+  "version": "1.0.0",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "https://github.com/TheTho1712/nodejs_bookingTicket.git",
+    "start": "nodemon --inspect src/index.js",
+    "watch": "sass src/resources/scss/app.scss:src/public/css/app.css --watch",
+    "seed": "node src/seeder.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheTho1712/nodejs_bookingTicket.git"
+  },
+  "keywords": [
+    "ticket"
+  ],
+  "author": "TheTho",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/TheTho1712/nodejs_bookingTicket/issues"
+  },
+  "homepage": "https://github.com/TheTho1712/nodejs_bookingTicket#readme",
+  "description": "",
+  "devDependencies": {
+    "nodemon": "^3.1.10",
+    "sass": "^1.89.1"
+  }
+}

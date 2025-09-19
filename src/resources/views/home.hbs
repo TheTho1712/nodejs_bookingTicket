@@ -1,0 +1,79 @@
+{{!-- Slider/Carousel Section --}}
+<div id="filmCarousel" class="carousel slide mb-4" data-bs-ride="carousel">
+    {{!-- Indicators/dots --}}
+    <div class="carousel-indicators">
+        {{#each sliderFilms}}
+            <button type="button" data-bs-target="#filmCarousel" data-bs-slide-to="{{@index}}" {{#if @first}}class="active" aria-current="true"{{/if}} aria-label="Slide {{@index}}"></button>
+        {{/each}}
+    </div>
+    
+    {{!-- Carousel items --}}
+    <div class="carousel-inner">
+        {{#each sliderFilms}}
+            <div class="carousel-item {{#if @first}}active{{/if}}">
+                <a href="/films/{{this._id}}">
+                    <div class="film-banner" style="background-image: url('{{this.backdrop}}');"></div>
+                </a>
+            </div>
+        {{/each}}
+    </div>
+
+{{!-- Controls/arrows --}}
+    <button class="carousel-control-prev" type="button" data-bs-target="#filmCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#filmCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+    </button>
+</div>
+
+<div class="container-fluid py-4">
+    <div class="container">
+        <ul class="nav nav-tabs mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="film-section-title">PHIM</h2>
+        </div>
+            <li class="nav-item">
+                <a class="nav-link {{#if (eq activeTab 'Now Showing')}}active{{/if}}" href="/?status=Now Showing">Đang chiếu</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {{#if (eq activeTab 'Coming Soon')}}active{{/if}}" href="/?status=Coming Soon">Sắp chiếu</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {{#if (eq activeTab 'IMAX')}}active{{/if}}" href="/?status=IMAX">IMAX</a>
+            </li>
+        </ul>
+
+        <div class="row">
+            {{#each films}}
+                <div class="col-md-3 mb-4">
+                    <div class="movie-card">
+                        <div class="poster-container">
+                            <img src="{{this.poster}}" alt="{{this.title}}" class="movie-poster">
+                            <div class="movie-rating">
+                                <span>{{this.rating}}</span>
+                            </div>
+                            <div class="movie-overlay">
+                                <a href="/films/{{this._id}}" class="btn btn-detail">
+                                    <i class="fas fa-play-circle"></i> Thông tin
+                                </a>
+                                <a href="/booking/{{this._id}}" class="btn btn-ticket btn-sm">
+                                    <i class="fas fa-ticket-alt"></i> Mua vé
+                                </a>
+                            </div>
+                        </div>
+                        <h5 class="movie-title mt-2">{{this.title}}</h5>
+                    </div>
+                </div>
+            {{else}}
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        Hiện không chiếu phim nào. Vui lòng quay lại sau!
+                    </div>
+                </div>
+            {{/each}}
+        </div>
+    </div>
+</div>

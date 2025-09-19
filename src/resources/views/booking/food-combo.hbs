@@ -1,0 +1,175 @@
+<div class="container py-4">
+    <div class="row">
+        <!-- Thông tin bên trái -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h4 class="card-title">{{film.title}}</h4>
+                    <p class="card-text">
+                        <strong>Rạp:</strong> {{cinema.name}}<br>
+                        <strong>Suất chiếu:</strong> {{formatTime showtime.startTime}}<br>
+                        <strong>Ghế đã chọn:</strong> {{selectedSeats}}<br>
+                    </p>
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Tóm tắt đơn hàng</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Giá vé:</span>
+                        <span>{{formatCurrency showtime.price}} × {{selectedSeats.length}}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tổng tiền vé:</span>
+                        <span>{{formatCurrency ticketPrice}}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Combo đồ ăn:</span>
+                        <span id="combo-total">0 đ</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold">
+                        <span>TỔNG THANH TOÁN:</span>
+                        <span id="total-price">{{formatCurrency ticketPrice}}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <form id="checkout-form" action="/booking/create" method="POST">
+                <input type="hidden" name="showtimeId" value="{{showtime._id}}">
+                <input type="hidden" name="seats" value="{{selectedSeats}}">
+                <input type="hidden" id="combos-input" name="combos" value="{}">
+                <input type="hidden" id="total-price-input" name="totalPrice" value="{{ticketPrice}}">
+                
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        Thanh toán
+                    </button>
+                    <a href="/booking/seats/{{showtime._id}}" class="btn btn-outline-secondary">
+                        Quay lại chọn ghế
+                    </a>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Danh sách combo -->
+        <div class="col-md-8">
+            <h3 class="mb-4">Chọn combo bắp nước</h3>
+            
+            <div class="row g-4">
+                {{#each combos}}
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-body d-flex">
+                                <div class="combo-image me-3">
+                                    <img src="{{this.imageUrl}}" alt="{{this.name}}" class="img-fluid" 
+                                         style="width: 100px; height: 100px; object-fit: cover;">
+                                </div>
+                                <div class="combo-details flex-grow-1">
+                                    <h5 class="card-title">{{this.name}}</h5>
+                                    <p class="card-text small mb-2">{{this.description}}</p>
+                                    <p class="fw-bold mb-3">{{formatCurrency this.price}}</p>
+                                    
+                                    <div class="quantity-control d-flex align-items-center">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary decrease-combo"
+                                                data-combo-id="{{this._id}}" data-price="{{this.price}}">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <span class="mx-3 combo-quantity" data-combo-id="{{this._id}}">0</span>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary increase-combo"
+                                                data-combo-id="{{this._id}}" data-price="{{this.price}}">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {{else}}
+                    <div class="col-12">
+                        <div class="alert alert-info">
+                            Hiện không có combo nào.
+                        </div>
+                    </div>
+                {{/each}}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const increaseButtons = document.querySelectorAll('.increase-combo');
+    const decreaseButtons = document.querySelectorAll('.decrease-combo');
+    const comboTotalElement = document.getElementById('combo-total');
+    const totalPriceElement = document.getElementById('total-price');
+    const combosInput = document.getElementById('combos-input');
+    const totalPriceInput = document.getElementById('total-price-input');
+    const ticketPrice = {{ticketPrice}};
+    
+    let selectedCombos = {};
+    
+    increaseButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const comboId = button.dataset.comboId;
+            const price = parseInt(button.dataset.price);
+            const quantityElement = document.querySelector(`.combo-quantity[data-combo-id="${comboId}"]`);
+            
+            if (!selectedCombos[comboId]) {
+                selectedCombos[comboId] = 0;
+            }
+            
+            selectedCombos[comboId]++;
+            quantityElement.textContent = selectedCombos[comboId];
+            
+            updateTotals();
+        });
+    });
+    
+    decreaseButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const comboId = button.dataset.comboId;
+            const price = parseInt(button.dataset.price);
+            const quantityElement = document.querySelector(`.combo-quantity[data-combo-id="${comboId}"]`);
+            
+            if (selectedCombos[comboId] && selectedCombos[comboId] > 0) {
+                selectedCombos[comboId]--;
+                quantityElement.textContent = selectedCombos[comboId];
+                
+                updateTotals();
+            }
+        });
+    });
+    
+    function updateTotals() {
+        let comboTotal = 0;
+        
+        // tinh tong tien combo
+        for (const comboId in selectedCombos) {
+            const quantity = selectedCombos[comboId];
+            const price = parseInt(document.querySelector(`.increase-combo[data-combo-id="${comboId}"]`).dataset.price);
+            comboTotal += price * quantity;
+        }
+        
+        const grandTotal = ticketPrice + comboTotal;
+        
+        comboTotalElement.textContent = formatCurrency(comboTotal);
+        totalPriceElement.textContent = formatCurrency(grandTotal);
+        
+        // cap nhat input
+        combosInput.value = JSON.stringify(selectedCombos);
+        totalPriceInput.value = grandTotal;
+    }
+    
+    function formatCurrency(amount) {
+        return new Intl.NumberFormat('vi-VN', { 
+            style: 'currency', 
+            currency: 'VND',
+            minimumFractionDigits: 0
+        }).format(amount);
+    }
+});
+</script>

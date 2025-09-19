@@ -1,0 +1,323 @@
+<div class="container mt-4">
+    <div class="row">
+        
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <img src="{{user.avatar}}" alt="{{user.username}}" class="rounded-circle img-fluid mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                    <h4>{{user.username}}</h4>
+                    <div class="d-flex align-items-center justify-content-center">
+                        <i class="fa fa-star text-warning me-1"></i>
+                        <span>0 Stars</span>
+                    </div>
+
+                    <div class="mt-4">
+                        <h5 class="text-muted">Tổng chi tiêu 2025</h5>
+                        <h3>0 đ</h3>
+                        <div class="progress mb-3">
+                            <div class="progress-bar bg-warning" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>0 đ</span>
+                            <span>2.000.000 đ</span>
+                            <span>4.000.000 đ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <div class="card">
+                <div class="card-header">
+                    <ul class="nav nav-tabs card-header-tabs" id="profileTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab" aria-controls="history" aria-selected="false">Lịch Sử Đặt Vé</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button" role="tab" aria-controls="info" aria-selected="true">Thông Tin Cá Nhân</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="notifications-tab" data-bs-toggle="tab" data-bs-target="#notifications" type="button" role="tab" aria-controls="notifications" aria-selected="false">Thông Báo</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="gifts-tab" data-bs-toggle="tab" data-bs-target="#gifts" type="button" role="tab" aria-controls="gifts" aria-selected="false">Quà Tặng</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="policy-tab" data-bs-toggle="tab" data-bs-target="#policy" type="button" role="tab" aria-controls="policy" aria-selected="false">Chính Sách</button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content" id="profileTabContent">
+                        <!-- Tab Lịch sử đặt vé -->
+                        <div class="tab-pane fade" id="history" role="tabpanel" aria-labelledby="history-tab">
+                            <h4 class="mb-4">Lịch sử đặt vé</h4>
+                            
+                            {{#if bookings.length}}
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        
+                                        <thead>
+                                            <tr>
+                                                {{!-- <th>Ngày đặt</th> --}}
+                                                <th>Phim</th>
+                                                <th>Rạp</th>
+                                                <th>Phòng</th>
+                                                {{!-- <th>Ngày chiếu</th> --}}
+                                                <th>Suất chiếu</th>
+                                                <th>Tổng tiền</th>
+                                                <th>Trạng thái</th>
+                                                
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {{#each bookings}}
+                                                <tr>
+                                                    {{!-- <td>{{formatDate this.createdAt}}</td> --}}
+                                                    <td>{{this.showtimeId.movieId.title}}</td>
+                                                    <td>{{this.showtimeId.cinemaId.name}}</td>
+                                                    <td>{{this.showtimeId.roomId.name}}, {{this.seats}}</td>
+                                                    <td>{{formatDate this.showtimeId.startTime}}, {{formatTime this.showtimeId.startTime}}</td>
+                                                    <td>{{formatTime this.showtimeId.startTime}}</td>
+                                                    <td>{{formatCurrency this.totalPrice}}</td>
+                                                    <td>
+                                                        <span class="badge bg-success">{{this.status}}</span>
+                                                    </td>
+                                                    <td>
+                                                        <button class="btn btn-danger btn-sm delete-booking" data-id="{{this._id}}">
+                                                        <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            {{/each}}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {{else}}
+                                <div class="text-center py-5">
+                                    <i class="fas fa-ticket-alt fa-3x text-muted mb-3"></i>
+                                    <p class="lead">Bạn chưa có lịch sử đặt vé nào</p>
+                                    <a href="/" class="btn btn-primary">Khám phá phim</a>
+                                </div>
+                            {{/if}}
+                        </div>
+                        
+                        <!-- Tab Thông tin cá nhân -->
+                        <div class="tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info-tab">
+                            <form method="POST" action="/profile/update">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Họ và tên</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="fa fa-user"></i></span>
+                                            <input type="text" class="form-control" name="fullname" value="{{user.fullname}}" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Ngày sinh</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                            <input type="date" class="form-control" name="birthdate" value="{{formatDate user.birthdate}}" disabled>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Email</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="fa fa-envelope"></i></span>
+                                            <input type="email" class="form-control" name="email" value="{{user.email}}" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Số điện thoại</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="fa fa-phone"></i></span>
+                                            <input type="tel" class="form-control" name="phone" value="{{user.phone}}" disabled>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Mật khẩu</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="fa fa-lock"></i></span>
+                                            <input type="password" class="form-control" value="••••••••••" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Giới tính</label>
+                                        <div class="mt-2">
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="radio" name="gender" id="male" value="male" {{#if (eq user.gender "male")}}checked{{/if}} disabled>
+                                                <label class="form-check-label" for="male">Nam</label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="radio" name="gender" id="female" value="female" {{#if (eq user.gender "female")}}checked{{/if}} disabled>
+                                                <label class="form-check-label" for="female">Nữ</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="text-end">
+                                    <button type="button" id="editButton" class="btn btn-primary">Thay đổi</button>
+                                    <div id="actionButtons" style="display: none;">
+                                        <button type="submit" class="btn btn-success">Cập nhật</button>
+                                        <button type="button" id="cancelButton" class="btn btn-secondary ms-2">Hủy</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- Tab Thông báo -->
+                        <div class="tab-pane fade" id="notifications" role="tabpanel" aria-labelledby="notifications-tab">
+                            <h4 class="mb-4">Thông báo của bạn</h4>
+                            <div class="text-center py-5">
+                                <i class="fas fa-bell fa-3x text-muted mb-3"></i>
+                                <p class="lead">Bạn không có thông báo nào</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Tab Quà tặng -->
+                        <div class="tab-pane fade" id="gifts" role="tabpanel" aria-labelledby="gifts-tab">
+                            <h4 class="mb-4">Quà tặng & Ưu đãi</h4>
+                            <div class="text-center py-5">
+                                <i class="fas fa-gift fa-3x text-muted mb-3"></i>
+                                <p class="lead">Hiện không có ưu đãi nào</p>
+                                <p>Tích lũy điểm để nhận các ưu đãi hấp dẫn</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Tab Chính sách -->
+                        <div class="tab-pane fade" id="policy" role="tabpanel" aria-labelledby="policy-tab">
+                            <h4 class="mb-4">Chính sách & Điều khoản</h4>
+                            <div class="accordion" id="policyAccordion">
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                                            Chính sách đặt vé
+                                        </button>
+                                    </h2>
+                                    <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#policyAccordion">
+                                        <div class="accordion-body">
+                                            <p>Quý khách có thể hủy đặt vé và được hoàn tiền 100% nếu thực hiện trước 24 giờ so với giờ chiếu phim.</p>
+                                            <p>Đối với việc hủy đặt vé trong vòng 24 giờ trước giờ chiếu, quý khách sẽ được hoàn lại 50% số tiền.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                                            Chương trình thành viên
+                                        </button>
+                                    </h2>
+                                    <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#policyAccordion">
+                                        <div class="accordion-body">
+                                            <p><strong>Thành viên Bạc:</strong> Chi tiêu 2 triệu đồng trong 1 năm</p>
+                                            <p><strong>Thành viên Vàng:</strong> Chi tiêu 4 triệu đồng trong 1 năm</p>
+                                            <p><strong>Thành viên Kim Cương:</strong> Chi tiêu 8 triệu đồng trong 1 năm</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                                            Quy định chung
+                                        </button>
+                                    </h2>
+                                    <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#policyAccordion">
+                                        <div class="accordion-body">
+                                            <p>Vui lòng đến rạp trước giờ chiếu ít nhất 15 phút để nhận vé.</p>
+                                            <p>Không hút thuốc, không sử dụng đồ ăn từ bên ngoài.</p>
+                                            <p>Vui lòng giữ im lặng trong suốt thời gian xem phim.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // xu ly chuc nang sua thong tin ca nhan
+    const editButton = document.getElementById('editButton');
+    const actionButtons = document.getElementById('actionButtons');
+    const cancelButton = document.getElementById('cancelButton');
+    const formFields = document.querySelectorAll('input:not([type="radio"]), select, textarea');
+    const radioButtons = document.querySelectorAll('input[type="radio"]');
+    const deleteButtons = document.querySelectorAll('.delete-booking');
+    
+    const originalValues = {};
+     
+    function toggleEditMode(enableEdit) {
+        editButton.style.display = enableEdit ? 'none' : 'inline-block';
+        actionButtons.style.display = enableEdit ? 'block' : 'none';
+         
+        formFields.forEach(field => {
+            if (enableEdit) {
+                originalValues[field.name] = field.value;
+                field.disabled = false;
+            } else {
+                if (originalValues[field.name]) {
+                    field.value = originalValues[field.name];
+                }
+                field.disabled = true;
+            }
+        });
+        
+        radioButtons.forEach(radio => {
+            radio.disabled = !enableEdit;
+        });
+    }
+    
+    editButton.addEventListener('click', function() {
+        toggleEditMode(true);
+    });
+    
+    cancelButton.addEventListener('click', function() {
+        toggleEditMode(false);
+    });
+    
+    // xu ly chuc nang tab
+    const triggerTabList = document.querySelectorAll('#profileTabs button');
+    const tabHash = window.location.hash;
+    
+    // neu co hash trong url thi hien thi tab tuong ung
+    if (tabHash) {
+        const activeTab = document.querySelector(`#profileTabs button[data-bs-target="${tabHash}"]`);
+        if (activeTab) {
+            const tab = new bootstrap.Tab(activeTab);
+            tab.show();
+        }
+    }
+    
+    // cap nhat url hash khi click vao tab
+    triggerTabList.forEach(triggerEl => {
+        triggerEl.addEventListener('click', event => {
+            const tabTarget = triggerEl.getAttribute('data-bs-target');
+            window.location.hash = tabTarget;
+        });
+    });
+
+    deleteButtons.forEach(button => {
+    button.addEventListener('click', function() {
+      const bookingId = this.getAttribute('data-id');
+      
+      // Hiện hộp thoại xác nhận
+      if (confirm('Bạn có chắc chắn muốn hủy vé này không?')) {
+        // Gửi request xóa vé
+        window.location.href = `/profile/delete-booking/${bookingId}`;
+      }
+    });
+  });
+});
+</script>

@@ -1,0 +1,72 @@
+<div class="container py-4">
+    <div class="text-center mb-4">
+        <div class="display-4 text-success mb-3">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <h2>Cảm ơn bạn đã đặt vé!</h2>
+        <p class="lead">Đơn hàng của bạn đã được xác nhận</p>
+    </div>
+    
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Thông tin vé</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <img src="{{film.poster}}" alt="{{film.title}}" class="img-fluid rounded">
+                        </div>
+                        <div class="col-md-8">
+                            <h3 class="mb-3">{{film.title}}</h3>
+                            <div class="mb-3">
+                                <p class="mb-1"><strong>Rạp:</strong> {{cinema.name}}</p>
+                                <p class="mb-1"><strong>Địa chỉ:</strong> {{cinema.address}}</p>
+                                <p class="mb-1"><strong>Phòng:</strong> {{room.name}}</p>
+                                <p class="mb-1"><strong>Ngày chiếu:</strong> {{formatDate booking.showtimeId.startTime}}</p>
+                                <p class="mb-1"><strong>Giờ chiếu:</strong> {{formatTime booking.showtimeId.startTime}}</p>
+                                <p class="mb-1"><strong>Ghế:</strong> {{booking.seats}}</p>
+                            </div>
+                            <div class="alert alert-warning">
+                                <strong>Lưu ý:</strong> Vui lòng đến rạp trước giờ chiếu 15 phút để nhận vé.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0">Chi tiết thanh toán</h4>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tbody>
+                            <tr>
+                                <td>Tiền vé ({{booking.seats.length}} ghế)</td>
+                                <td class="text-end">{{formatCurrency (multiply booking.showtimeId.price booking.seats.length)}}</td>
+                            </tr>
+                            {{#if booking.foodCombos.length}}
+                                <tr>
+                                    <td>Combo đồ ăn</td>
+                                    <td class="text-end">{{formatCurrency (subtract booking.totalPrice (multiply booking.showtimeId.price booking.seats.length))}}</td>
+                                </tr>
+                            {{/if}}
+                            <tr class="fw-bold">
+                                <td>Tổng cộng</td>
+                                <td class="text-end">{{formatCurrency booking.totalPrice}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="text-center">
+                <a href="/" class="btn btn-primary">
+                    <i class="fas fa-home me-2"></i>Về trang chủ
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

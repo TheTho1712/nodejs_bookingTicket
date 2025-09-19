@@ -1,0 +1,233 @@
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h4 class="card-title">{{film.title}}</h4>
+                    <p class="card-text">
+                        <strong>Rạp:</strong> {{cinema.name}}<br>
+                        <strong>Suất chiếu:</strong> {{formatTime showtime.startTime}}<br>
+                        <strong>Phòng:</strong> {{room.name}}<br>
+                        <strong>Giá vé:</strong> {{formatCurrency showtime.price}} / ghế
+                    </p>
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Thông tin đặt vé</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Ghế đã chọn:</span>
+                        <span id="selected-seats-text">Chưa chọn</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Số lượng vé:</span>
+                        <span id="ticket-count">0</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Tổng tiền:</span>
+                        <span id="total-amount">0 đ</span>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mt-3">
+                        <button id="continue-button" class="btn btn-primary" disabled>
+                            Tiếp tục
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- So do ghe -->
+        <div class="col-md-9">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Chọn ghế</h4>
+                </div>
+                <div class="card-body">
+                    <div class="screen-container text-center mb-5">
+                        <div class="screen mb-2"></div>
+                        <span class="text-muted">Màn hình</span>
+                    </div>
+                    
+                    <div class="seat-legend d-flex justify-content-center gap-4 mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="seat-example available"></div>
+                            <span class="ms-2">Ghế trống</span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div class="seat-example selected"></div>
+                            <span class="ms-2">Đang chọn</span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div class="seat-example taken"></div>
+                            <span class="ms-2">Đã đặt</span>
+                        </div>
+                    </div>
+                    
+                    {{!-- so do ghe --}}
+                    <div class="seat-container">
+                        {{#each room.seatLayout}}
+                            <div class="seat-row">
+                                <div class="row-label">{{@key}}</div>
+                                <div class="seats">
+                                    {{#each this}}
+                                        <div class="seat {{#if (includes @root.bookedSeats this)}}taken{{/if}}"
+                                             data-seat="{{this}}"
+                                             {{#if (includes ../bookedSeats this)}}disabled{{/if}}>
+                                            {{this}}
+                                        </div>
+                                    {{/each}}
+                                </div>
+                            </div>
+                        {{/each}}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.screen-container {
+    perspective: 500px;
+    margin-bottom: 30px;
+}
+
+.screen {
+    width: 100%;
+    height: 70px;
+    background-color: #d1d1d1;
+    transform: rotateX(-30deg);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+}
+
+.seat-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+}
+
+.seat-row {
+    display: flex;
+    align-items: center;
+}
+
+.row-label {
+    width: 30px;
+    text-align: center;
+    font-weight: bold;
+}
+
+.seats {
+    display: flex;
+    gap: 8px;
+}
+
+.seat {
+    width: 35px;
+    height: 35px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    cursor: pointer;
+    background-color: #ccc;
+    transition: all 0.2s;
+}
+
+.seat:hover:not(.taken) {
+    transform: scale(1.1);
+    background-color: #bbb;
+}
+
+.seat.selected {
+    background-color: #4caf50;
+    color: white;
+}
+
+.seat.taken {
+    background-color: #f44336;
+    color: white;
+    cursor: not-allowed;
+}
+
+.seat-example {
+    width: 25px;
+    height: 25px;
+    border-radius: 5px;
+}
+
+.seat-example.available {
+    background-color: #ccc;
+}
+
+.seat-example.selected {
+    background-color: #4caf50;
+}
+
+.seat-example.taken {
+    background-color: #f44336;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const seats = document.querySelectorAll('.seat:not(.taken)');
+    const continueButton = document.getElementById('continue-button');
+    const selectedSeatsText = document.getElementById('selected-seats-text');
+    const ticketCount = document.getElementById('ticket-count');
+    const totalAmount = document.getElementById('total-amount');
+    const ticketPrice = {{showtime.price}};
+    
+    let selectedSeats = [];
+    
+    seats.forEach(seat => {
+        seat.addEventListener('click', () => {
+            const seatId = seat.dataset.seat;
+            
+            if (seat.classList.contains('selected')) {
+                seat.classList.remove('selected');
+                selectedSeats = selectedSeats.filter(s => s !== seatId);
+            } else {
+                seat.classList.add('selected');
+                selectedSeats.push(seatId);
+            }
+            
+            updateUI();
+        });
+    });
+    
+    function updateUI() {
+        if (selectedSeats.length > 0) {
+            selectedSeatsText.textContent = selectedSeats.join(', ');
+            ticketCount.textContent = selectedSeats.length;
+            totalAmount.textContent = formatCurrency(ticketPrice * selectedSeats.length);
+            continueButton.disabled = false;
+        } else {
+            selectedSeatsText.textContent = 'Chưa chọn';
+            ticketCount.textContent = '0';
+            totalAmount.textContent = '0 đ';
+            continueButton.disabled = true;
+        }
+    }
+    
+    continueButton.addEventListener('click', () => {
+        if (selectedSeats.length > 0) {
+            window.location.href = `/booking/combos/{{showtime._id}}?seats=${selectedSeats.join(',')}`;
+        }
+    });
+    
+    function formatCurrency(amount) {
+        return new Intl.NumberFormat('vi-VN', { 
+            style: 'currency', 
+            currency: 'VND',
+            minimumFractionDigits: 0
+        }).format(amount);
+    }
+});
+</script>

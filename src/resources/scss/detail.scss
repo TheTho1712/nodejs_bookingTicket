@@ -1,0 +1,60 @@
+
+.trailer-container {
+    position: relative;
+    width: 100vw; /* 👈 dùng viewport width để kéo ra toàn màn hình */
+    height: 500px;
+    background-color: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    margin-left: calc(-50vw + 50%); /* 👈 căn giữa theo viewport */
+}
+.trailer-image {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain; /* 👈 giữ nguyên toàn bộ ảnh, không crop */
+    display: block;
+}
+
+.trailer-play-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(255, 255, 255, 0.8);
+    border: none;
+    border-radius: 50%;
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.trailer-play-btn:hover {
+    background-color: white;
+}
+
+.trailer-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0,0,0,0.85);
+    z-index: 1050;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.trailer-overlay-content {
+    width: 80%;
+    max-width: 960px;
+}
+
+
